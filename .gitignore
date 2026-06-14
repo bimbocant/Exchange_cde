@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Entorno / secrets
+.env
+
+# Base de datos local (dev)
+*.db
+*.sqlite3
+
+# OS / editores
+.DS_Store
+.idea/
+.vscode/

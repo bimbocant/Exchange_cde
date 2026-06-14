@@ -1,0 +1,69 @@
+# Config de fuentes — Ciudad del Este (MVP Fase 1).
+#
+# IMPORTANTE: url, render y selectores están como PLACEHOLDERS. Hay que completarlos
+# con el trabajo de campo de Fase 0 (ver fase-0-relevamiento.md §4): abrir cada sitio
+# en un navegador real, determinar HTML vs JS vs API, y copiar los selectores CSS.
+# Las coordenadas son aproximadas (centro de CDE) -> VERIFICAR una por una.
+#
+# Mientras los selectores no estén verificados, dejar `activo: false` para que el
+# scheduler no intente scrapear con selectores vacíos.
+
+ciudad: ciudad_del_este
+moneda_local: PYG
+
+# Rangos plausibles de referencia (PYG por unidad). Ajustar con datos reales.
+# El scraper toma estos por fuente; acá se repiten para comodidad.
+_rangos_referencia: &rangos
+  USD: { min: 6500, max: 8500, variacion_max_pct: 6 }
+  BRL: { min: 1000, max: 1700, variacion_max_pct: 8 }
+  ARS: { min: 2, max: 15, variacion_max_pct: 20 }   # ARS muy volátil (ver plan §7.2)
+  EUR: { min: 7000, max: 9500, variacion_max_pct: 6 }
+
+fuentes:
+  - id: valor_cambios_cde
+    nombre: "Valor Cambios"
+    pais: PY
+    canal: scraping
+    render: html            # VERIFICAR (Fase 0)
+    url: "https://valor.com.py/"
+    frecuencia_min: 10
+    activo: false           # activar al verificar selectores
+    selectores:             # PLACEHOLDER — completar tras inspección
+      fila: ""
+      moneda: ""
+      compra: ""
+      venta: ""
+    validacion: *rangos
+    geo:
+      direccion: "Calle Boquerón N° 250 e/ Adrián Jara y Mons. Rodríguez"
+      latitud: -25.5097     # aprox — VERIFICAR
+      longitud: -54.6111    # aprox — VERIFICAR
+      horario: "Lun-Vie 07:00-16:00, Sáb 07:00-12:00"
+
+  - id: ita_cambios_cde
+    nombre: "Ita Cambios"
+    pais: PY
+    canal: scraping
+    render: html            # VERIFICAR
+    url: "https://itacambios.com.py/"
+    frecuencia_min: 10
+    activo: false
+    selectores: { fila: "", moneda: "", compra: "", venta: "" }
+    validacion: *rangos
+    geo: { direccion: "Ciudad del Este", latitud: -25.5100, longitud: -54.6100 }
+
+  - id: cambios_alberdi_cde
+    nombre: "Cambios Alberdi"
+    pais: PY
+    canal: scraping
+    render: html            # VERIFICAR
+    url: "https://www.cambiosalberdi.com/"
+    frecuencia_min: 10
+    activo: false
+    selectores: { fila: "", moneda: "", compra: "", venta: "" }
+    validacion: *rangos
+    geo: { direccion: "Ciudad del Este", latitud: -25.5110, longitud: -54.6120 }
+
+  # Candidatas adicionales relevadas (ver fase-0-relevamiento.md §1):
+  # la_moneda_cde (lamoneda.com.py), santa_rita_cde, bonanza_cde,
+  # yrendague_cde, oriente_cde, jasy_cde -> agregar tras relevamiento.
