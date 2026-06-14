@@ -66,10 +66,15 @@ def _estado(db: Session, fuente_id: str) -> EstadoFuente:
 
 
 def persistir_lecturas(
-    db: Session, fuente: Fuente, lecturas: list[LecturaCruda], origen: OrigenDato
+    db: Session,
+    casa: CasaDeCambio,
+    fuente: Fuente,
+    lecturas: list[LecturaCruda],
+    origen: OrigenDato,
 ) -> tuple[int, int]:
-    """Valida y persiste. Devuelve (aceptadas, rechazadas)."""
-    casa = _casa_de(db, fuente)
+    """Valida y persiste lecturas para una casa. Devuelve (aceptadas, rechazadas).
+
+    Común a scraping y carga directa: el canal solo cambia el 'fetch' y el `origen`."""
     aceptadas = rechazadas = 0
     for lec in lecturas:
         prev_c = _ultimo_valor(db, casa.id, lec.moneda, TipoCotizacion.compra)
@@ -100,7 +105,8 @@ def correr_fuente(db: Session, fuente: Fuente) -> None:
     est = _estado(db, fuente.id)
     try:
         lecturas = fetch_y_parse(fuente)
-        aceptadas, rechazadas = persistir_lecturas(db, fuente, lecturas, OrigenDato.scraping)
+        casa = _casa_de(db, fuente)
+        aceptadas, rechazadas = persistir_lecturas(db, casa, fuente, lecturas, OrigenDato.scraping)
         est.ultimo_exito = utcnow()
         est.ultima_actualizacion = utcnow()
         est.racha_fallos = 0

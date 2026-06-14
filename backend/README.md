@@ -37,9 +37,12 @@ python -m app.seed --demo
 uvicorn app.main:app --reload
 ```
 
-- Frontend: http://localhost:8000/
+- Frontend (lista + mapa + geolocalización): http://localhost:8000/
 - API docs: http://localhost:8000/docs
-- Ranking: http://localhost:8000/cotizaciones?origen=USD&destino=PYG
+- Ranking: http://localhost:8000/cotizaciones?origen=USD&destino=PYG (opcional `&lat=&lng=`)
+- Histórico: http://localhost:8000/cotizaciones/historico?par=USD_PYG&tipo=compra
+- Casas cercanas: http://localhost:8000/casas?lat=-25.51&lng=-54.61
+- Carga directa (partnership): `POST /casas/{id}/tasas` con header `X-Admin-Token`
 - Salud:  http://localhost:8000/salud
 
 ## Estado actual

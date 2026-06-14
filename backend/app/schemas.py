@@ -31,6 +31,15 @@ class CasaCercana(BaseModel):
     distancia_km: float | None = None
 
 
+class PuntoHistorico(BaseModel):
+    casa_id: int
+    casa: str
+    moneda: str
+    tipo: str
+    valor: float
+    capturado_en: datetime
+
+
 class TasaActual(BaseModel):
     moneda: str
     moneda_local: str
@@ -42,6 +51,22 @@ class TasaActual(BaseModel):
 
 class CasaDetalle(CasaCercana):
     tasas: list[TasaActual] = []
+
+
+class LecturaIn(BaseModel):
+    moneda: str
+    compra: float
+    venta: float
+
+
+class CargaTasasIn(BaseModel):
+    lecturas: list[LecturaIn]
+
+
+class CargaResultado(BaseModel):
+    casa_id: int
+    aceptadas: int
+    rechazadas: int
 
 
 class EstadoFuenteOut(BaseModel):

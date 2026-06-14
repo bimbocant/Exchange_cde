@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     scheduler_enabled: bool = True
     scraper_user_agent: str = "CotizacionesTripleFrontera/0.1"
 
+    # Token para autorizar la carga directa de tasas (canal partnership).
+    # Vacío en dev = endpoint abierto (se loguea advertencia). Definir en prod.
+    admin_token: str = ""
+
     # Ruta a las configs de fuentes por ciudad.
     fuentes_dir: Path = BASE_DIR / "fuentes"
 

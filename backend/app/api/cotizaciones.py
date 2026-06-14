@@ -1,10 +1,14 @@
-"""Endpoints de cotizaciones: ranking de mejores tasas por par (§10)."""
-from fastapi import APIRouter, Depends, Query
+"""Endpoints de cotizaciones: ranking de mejores tasas por par e histórico (§10)."""
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.schemas import CotizacionRanking
+from app.models import CasaDeCambio, Cotizacion, TipoCotizacion
+from app.schemas import CotizacionRanking, PuntoHistorico
 from app.services.ranking import ranking
 from app.utils.geo import haversine_km
 
@@ -46,3 +50,44 @@ def mejores_cotizaciones(
             )
         )
     return out
+
+
+@router.get("/historico", response_model=list[PuntoHistorico])
+def historico(
+    par: str = Query(..., description="Par cruda moneda_local, ej. USD_PYG"),
+    tipo: TipoCotizacion | None = Query(None),
+    desde: datetime | None = Query(None),
+    hasta: datetime | None = Query(None),
+    casa_id: int | None = Query(None),
+    limit: int = Query(500, le=5000),
+    db: Session = Depends(get_db),
+):
+    """Serie histórica de una moneda (vs local) a partir de las cotizaciones crudas."""
+    try:
+        moneda, _local = par.upper().split("_", 1)
+    except ValueError:
+        raise HTTPException(422, "par inválido (esperado MONEDA_LOCAL, ej. USD_PYG)")
+
+    q = (
+        select(Cotizacion, CasaDeCambio.nombre)
+        .join(CasaDeCambio, Cotizacion.casa_id == CasaDeCambio.id)
+        .where(Cotizacion.moneda == moneda, Cotizacion.validado.is_(True))
+        .order_by(Cotizacion.capturado_en.desc())
+        .limit(limit)
+    )
+    if tipo:
+        q = q.where(Cotizacion.tipo == tipo)
+    if desde:
+        q = q.where(Cotizacion.capturado_en >= desde)
+    if hasta:
+        q = q.where(Cotizacion.capturado_en <= hasta)
+    if casa_id:
+        q = q.where(Cotizacion.casa_id == casa_id)
+
+    return [
+        PuntoHistorico(
+            casa_id=c.casa_id, casa=nombre, moneda=c.moneda,
+            tipo=str(c.tipo), valor=c.valor, capturado_en=c.capturado_en,
+        )
+        for c, nombre in db.execute(q).all()
+    ]
